@@ -39,7 +39,7 @@ export default function HomeScreen({ score = 78, points = 1240, onChallenge }) {
         </div>
 
         <div style={card}>
-          <div style={{ fontSize: 18, fontWeight: 700 }}>✦ {points.toLocaleString()} pts</div>
+          <div style={{ fontSize: 18, fontWeight: 700 }}>✦ {points.toLocaleString('en-US')} pts</div>
           <div style={{ color: 'var(--muted)', fontSize: 14, marginTop: 8 }}>Eco points earned</div>
         </div>
       </div>

@@ -222,7 +222,7 @@ export default function ChallengesScreen({ challenges, status, onAdvance, points
                 <span style={{ fontSize: 28 }} aria-hidden="true">{l.icon}</span>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 18, fontWeight: 700 }}>{l.name}</div>
-                  <div style={{ color: 'var(--muted)', fontSize: 14 }}>{l.pts.toLocaleString()} pts</div>
+                  <div style={{ color: 'var(--muted)', fontSize: 14 }}>{l.pts.toLocaleString('en-US')} pts</div>
                 </div>
                 {l.you && <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--green)' }}>YOU</span>}
               </div>

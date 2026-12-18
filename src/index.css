@@ -106,3 +106,41 @@ html.high-contrast-mode input::placeholder {
   color: var(--text-h);
   font-size: 13px;
 }
+
+.adaptive-hud:not(.open) {
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.adaptive-hud .hud-toggle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 18px;
+  padding: 0;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.file-btn {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 12px 18px;
+  min-height: 44px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.visually-hidden:focus + .file-btn,
+.visually-hidden:focus-visible ~ .file-btn {
+  outline: 3px solid var(--green, #9fd8b8);
+  outline-offset: 2px;
+}

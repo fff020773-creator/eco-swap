@@ -381,7 +381,9 @@ export default function MainApp({ onSignOut, logFriction, userName, userEmail })
             key={t.id}
             onClick={() => setTab(t.id)}
             style={{
-              flex: 1,
+              flex: '1 1 0',
+              minWidth: 0,
+              padding: '6px 2px',
               minHeight: 56,
               border: 'none',
               background: 'none',
@@ -391,7 +393,7 @@ export default function MainApp({ onSignOut, logFriction, userName, userEmail })
             }}
           >
             <div style={{ fontSize: 18 }}>{t.icon}</div>
-            <div style={{ fontSize: 11 }}>{t.label}</div>
+            <div style={{ fontSize: 10, whiteSpace: 'nowrap' }}>{t.label}</div>
           </button>
         ))}
       </nav>

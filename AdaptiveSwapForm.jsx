@@ -214,14 +214,18 @@ export default function AdaptiveSwapForm({
           aria-required="true"
           aria-invalid={!!errors.photo}
           aria-describedby={errors.photo ? 'photo-error' : undefined}
-          className={errors.photo ? 'invalid' : ''}
+          className={`visually-hidden${errors.photo ? ' invalid' : ''}`}
           onChange={e => {
             setPhoto(e.target.files?.[0] || null);
             setErrors(p => ({ ...p, photo: '' }));
             setStatus('');
           }}
         />
+<label htmlFor="item-photo" className="file-btn">
+          {photo ? 'Change photo' : 'Choose photo'}
+        </label>
 
+        {!photo && <p className="tip">No photo selected</p>}
         {photo && (
           <p className="tip">
             Selected: {photo.name}

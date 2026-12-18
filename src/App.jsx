@@ -160,15 +160,32 @@ export default function App() {
 
   const displayName = fullName.trim() || nameFromEmail(email)
 
+  const [hudOpen, setHudOpen] = useState(false)
+
   const hud = (
-    <div className="adaptive-hud" role="region" aria-label="Adaptive UX Controls">
-      <span>Friction Logs: {frictionLog.length}</span>
+    <div
+      className={`adaptive-hud${hudOpen ? ' open' : ''}`}
+      role="region"
+      aria-label="Adaptive UX Controls"
+    >
+      <span hidden={!hudOpen}>Friction Logs: {frictionLog.length}</span>
 
       <button
         type="button"
+        hidden={!hudOpen}
         onClick={() => setHighContrast((prev) => !prev)}
       >
         {highContrast ? 'Disable High Contrast' : 'Enable High Contrast'}
+      </button>
+
+      <button
+        type="button"
+        className="hud-toggle"
+        aria-expanded={hudOpen}
+        aria-label="Accessibility and adaptive UX controls"
+        onClick={() => setHudOpen((o) => !o)}
+      >
+        {hudOpen ? '\u2715' : '\u267F'}
       </button>
     </div>
   )
