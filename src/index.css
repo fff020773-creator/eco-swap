@@ -79,11 +79,12 @@ html.high-contrast-mode input::placeholder {
   color: #333333;
 }
 
-/* ===== شريط Adaptive UX (فوق القائمة السفلية) ===== */
+/* ===== Adaptive UX button (top-right) ===== */
 .adaptive-hud {
   position: fixed;
-  bottom: 80px;
-  right: 16px;
+  top: 12px;
+  bottom: auto;
+  right: 12px;
   z-index: 9999;
   background: var(--bg);
   color: var(--text-h);
@@ -114,6 +115,7 @@ html.high-contrast-mode input::placeholder {
   border: none;
   box-shadow: none;
 }
+
 .adaptive-hud .hud-toggle {
   width: 44px;
   height: 44px;
@@ -121,6 +123,18 @@ html.high-contrast-mode input::placeholder {
   font-size: 18px;
   padding: 0;
 }
+
+/* Closed state: app-green circle with a white contrast icon */
+.adaptive-hud:not(.open) .hud-toggle {
+  background: var(--green);
+  color: #fff;
+  border: none;
+  font-family: "Segoe UI Symbol", Arial, sans-serif;
+  font-size: 24px;
+  line-height: 1;
+  box-shadow: var(--shadow);
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -129,6 +143,7 @@ html.high-contrast-mode input::placeholder {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
 .file-btn {
   display: inline-block;
   align-self: flex-start;
@@ -139,6 +154,7 @@ html.high-contrast-mode input::placeholder {
   cursor: pointer;
   font-weight: 600;
 }
+
 .visually-hidden:focus + .file-btn,
 .visually-hidden:focus-visible ~ .file-btn {
   outline: 3px solid var(--green, #9fd8b8);

@@ -185,7 +185,7 @@ export default function App() {
         aria-label="Accessibility and adaptive UX controls"
         onClick={() => setHudOpen((o) => !o)}
       >
-        {hudOpen ? '\u2715' : '\u267F'}
+        {hudOpen ? '\u2715' : '\u25D0'}
       </button>
     </div>
   )
