@@ -21,13 +21,38 @@ const REWARDS = [
   { id: 4, icon: '🌊', title: 'Ocean cleanup', cost: 300 },
 ]
 
+// Points earned for publishing a swap listing (a design proposal of the team)
+const SWAP_PTS = 60
+
+// Ways to earn points, sorted from the most points to the least
+const EARN = [
+  { id: 'swap', icon: '♻️', title: 'Post an item to swap', pts: SWAP_PTS },
+  ...CHALLENGES.map((c) => ({ id: `c${c.id}`, icon: c.icon, title: c.title, pts: c.pts })),
+].sort((a, b) => b.pts - a.pts)
+
+// Demo items from other members (not real data)
+const COMMUNITY_ITEMS = [
+  { id: 1, icon: '📚', title: 'Textbook bundle', owner: 'Sara', condition: 'Good', wants: 'A desk lamp' },
+  { id: 2, icon: '🪴', title: 'Indoor plant', owner: 'Omar', condition: 'Like new', wants: 'Gardening tools' },
+  { id: 3, icon: '👟', title: 'Running shoes (size 40)', owner: 'Lina', condition: 'Good', wants: 'A water bottle' },
+  { id: 4, icon: '🎒', title: 'School backpack', owner: 'Khalid', condition: 'Fair', wants: 'A lunch box' },
+]
+
 const TABS = [
   { id: 'home', label: 'Home', icon: '⌂' },
   { id: 'swap', label: 'Swap', icon: '♻️' },
   { id: 'challenges', label: 'Challenges', icon: '✓' },
-  { id: 'impact', label: 'Impact', icon: '◔' },
-  { id: 'rewards', label: 'Rewards', icon: '★' },
   { id: 'profile', label: 'Profile', icon: '☺' },
+]
+
+const HOME_VIEWS = [
+  { id: 'home', label: 'Overview' },
+  { id: 'impact', label: 'Impact' },
+]
+
+const SWAP_VIEWS = [
+  { id: 'browse', label: 'Browse items' },
+  { id: 'post', label: 'Post an item' },
 ]
 
 const card = {
@@ -54,12 +79,59 @@ const smallBtn = {
   cursor: 'pointer'
 }
 
+const sectionTitle = {
+  fontSize: 13,
+  letterSpacing: 1,
+  color: 'var(--muted)',
+  margin: '22px 0 10px',
+  fontWeight: 600
+}
+
 function Header({ title, sub }) {
   return (
     <div style={{ marginBottom: 16 }}>
       <div style={{ color: 'var(--green)', fontWeight: 700 }}>eco-swap</div>
       <h2 style={{ margin: '6px 0 2px' }}>{title}</h2>
       <div style={{ color: 'var(--muted)', fontSize: 14 }}>{sub}</div>
+    </div>
+  )
+}
+
+// Two-option switch used inside Home and Swap so the bottom bar stays small
+function Segmented({ label, options, value, onChange }) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      style={{
+        display: 'flex',
+        background: 'var(--card)',
+        borderRadius: 14,
+        padding: 4,
+        gap: 4,
+        marginBottom: 16
+      }}
+    >
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          aria-pressed={value === o.id}
+          onClick={() => onChange(o.id)}
+          style={{
+            flex: 1,
+            minHeight: 44,
+            border: 'none',
+            borderRadius: 10,
+            fontSize: 15,
+            cursor: 'pointer',
+            background: value === o.id ? 'var(--green)' : 'transparent',
+            color: value === o.id ? '#fff' : 'var(--muted)'
+          }}
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   )
 }
@@ -71,6 +143,8 @@ export default function MainApp({ onSignOut, logFriction, userName, userEmail })
   const [redeemed, setRedeemed] = useState([])
   const [listing, setListing] = useState(null)
   const [published, setPublished] = useState(false)
+  const [swapView, setSwapView] = useState('browse')
+  const [requested, setRequested] = useState([])
   const [contrast, setContrast] = useState(false)
   const [profile, setProfile] = useState({
     name: userName || 'Ghala Alharbi',
@@ -128,7 +202,13 @@ export default function MainApp({ onSignOut, logFriction, userName, userEmail })
   function startSwap() {
     setListing(null)
     setPublished(false)
+    setSwapView('post')
     setTab('swap')
+  }
+
+  function publishListing() {
+    setPublished(true)
+    setPoints((p) => p + SWAP_PTS)
   }
 
   let content
@@ -143,56 +223,108 @@ export default function MainApp({ onSignOut, logFriction, userName, userEmail })
           Back to Home
         </button>
 
-        {published ? (
-          <div style={{ ...card, marginTop: 14 }} role="status">
-            <h2>Listing published!</h2>
-            <p>Your item has been added to this demo session.</p>
-            <p>Thank you for making a sustainable choice.</p>
-            <button style={smallBtn} onClick={startSwap}>
-              Swap another item
-            </button>
-          </div>
-        ) : (
-          <>
-            <div hidden={!!listing}>
-              <AdaptiveSwapForm
-                onError={(error) => {
-                  logFriction?.(
-                    `Swap validation: ${error.field} - ${error.reason} (Attempt ${error.count})`,
-                    0
-                  )
-                }}
-                onPublish={(data) => setListing(data)}
-              />
+        <div style={{ marginTop: 14 }}>
+          <Segmented
+            label="Swap view"
+            options={SWAP_VIEWS}
+            value={swapView}
+            onChange={setSwapView}
+          />
+        </div>
+
+        {swapView === 'browse' && (
+          <div style={{ display: 'grid', gap: 10 }}>
+            <div style={{ fontSize: 13, color: 'var(--muted)' }}>
+              Items other members want to swap (demo data)
             </div>
 
-            {listing && (
-              <div style={{ ...card, marginTop: 14 }}>
-                <h2>Review your listing</h2>
-                <p><strong>Item:</strong> {listing.title}</p>
-                <p><strong>Description:</strong> {listing.description}</p>
-                <p><strong>Condition:</strong> {listing.condition}</p>
-                <p><strong>Photo:</strong> {listing.photo?.name}</p>
+            {COMMUNITY_ITEMS.map((it) => {
+              const isRequested = requested.includes(it.id)
 
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  <button
-                    style={smallBtn}
-                    onClick={() => setListing(null)}
-                  >
-                    Edit details
-                  </button>
+              return (
+                <div
+                  key={it.id}
+                  style={{ ...card, display: 'flex', alignItems: 'center', gap: 12 }}
+                >
+                  <div style={{ fontSize: 26 }}>{it.icon}</div>
+
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 600 }}>{it.title}</div>
+
+                    <div style={{ fontSize: 13, color: 'var(--muted)' }}>
+                      {it.owner} · {it.condition}
+                    </div>
+
+                    <div style={{ fontSize: 13, color: 'var(--muted)' }}>
+                      Wants: {it.wants}
+                    </div>
+                  </div>
 
                   <button
-                    style={smallBtn}
-                    onClick={() => setPublished(true)}
+                    style={{ ...smallBtn, opacity: isRequested ? 0.5 : 1 }}
+                    disabled={isRequested}
+                    onClick={() => setRequested([...requested, it.id])}
                   >
-                    Publish listing
+                    {isRequested ? 'Requested' : 'Swap'}
                   </button>
                 </div>
-              </div>
-            )}
-          </>
+              )
+            })}
+          </div>
         )}
+
+        <div hidden={swapView !== 'post'}>
+          {published ? (
+            <div style={{ ...card, marginTop: 14 }} role="status">
+              <h2>Listing published!</h2>
+              <p>Your item has been added to this demo session.</p>
+              <p>You earned +{SWAP_PTS} points. Thank you for making a sustainable choice.</p>
+              <button style={smallBtn} onClick={startSwap}>
+                Swap another item
+              </button>
+            </div>
+          ) : (
+            <>
+              <div hidden={!!listing}>
+                <AdaptiveSwapForm
+                  onError={(error) => {
+                    logFriction?.(
+                      `Swap validation: ${error.field} - ${error.reason} (Attempt ${error.count})`,
+                      0
+                    )
+                  }}
+                  onPublish={(data) => setListing(data)}
+                />
+              </div>
+
+              {listing && (
+                <div style={{ ...card, marginTop: 14 }}>
+                  <h2>Review your listing</h2>
+                  <p><strong>Item:</strong> {listing.title}</p>
+                  <p><strong>Description:</strong> {listing.description}</p>
+                  <p><strong>Condition:</strong> {listing.condition}</p>
+                  <p><strong>Photo:</strong> {listing.photo?.name}</p>
+
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                    <button
+                      style={smallBtn}
+                      onClick={() => setListing(null)}
+                    >
+                      Edit details
+                    </button>
+
+                    <button
+                      style={smallBtn}
+                      onClick={publishListing}
+                    >
+                      Publish listing
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </>
     )
 
@@ -200,6 +332,14 @@ export default function MainApp({ onSignOut, logFriction, userName, userEmail })
     content = (
       <>
         <Header title={`Hello, ${firstName} 👋`} sub="Small steps, big impact" />
+
+        <Segmented
+          label="Home view"
+          options={HOME_VIEWS}
+          value="home"
+          onChange={setTab}
+        />
+
         <HomeScreen
           score={score}
           points={points}
@@ -263,6 +403,13 @@ export default function MainApp({ onSignOut, logFriction, userName, userEmail })
           sub="See the difference you are making"
         />
 
+        <Segmented
+          label="Home view"
+          options={HOME_VIEWS}
+          value="impact"
+          onChange={setTab}
+        />
+
         <ImpactScreen score={score} />
       </>
     )
@@ -285,7 +432,34 @@ export default function MainApp({ onSignOut, logFriction, userName, userEmail })
           </div>
         </div>
 
-        <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
+        <div style={sectionTitle}>WAYS TO EARN POINTS</div>
+
+        <div style={{ display: 'grid', gap: 8 }}>
+          {EARN.map((e, i) => (
+            <div
+              key={e.id}
+              style={{ ...card, display: 'flex', alignItems: 'center', gap: 12, padding: 12 }}
+            >
+              <div style={{ fontSize: 22 }}>{e.icon}</div>
+
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 600 }}>{e.title}</div>
+
+                {i === 0 && (
+                  <div style={{ fontSize: 12, color: 'var(--green)', fontWeight: 600 }}>
+                    Most points
+                  </div>
+                )}
+              </div>
+
+              <div style={{ fontWeight: 700 }}>+{e.pts} pts</div>
+            </div>
+          ))}
+        </div>
+
+        <div style={sectionTitle}>REDEEM YOUR POINTS</div>
+
+        <div style={{ display: 'grid', gap: 10 }}>
           {REWARDS.map((r) => (
             <div
               key={r.id}
@@ -357,9 +531,10 @@ export default function MainApp({ onSignOut, logFriction, userName, userEmail })
   }
 
   const activeTab =
-    ['edit-profile', 'achievements', 'settings'].includes(tab) ? 'profile'
-      : tab === 'friends' || tab === 'invite' ? 'challenges'
-        : tab
+    ['edit-profile', 'achievements', 'settings', 'rewards'].includes(tab) ? 'profile'
+      : tab === 'impact' ? 'home'
+        : tab === 'friends' || tab === 'invite' ? 'challenges'
+          : tab
 
   return (
     <div style={{ padding: '24px 20px 96px' }}>
@@ -393,7 +568,7 @@ export default function MainApp({ onSignOut, logFriction, userName, userEmail })
             }}
           >
             <div style={{ fontSize: 18 }}>{t.icon}</div>
-            <div style={{ fontSize: 10, whiteSpace: 'nowrap' }}>{t.label}</div>
+            <div style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{t.label}</div>
           </button>
         ))}
       </nav>

@@ -130,6 +130,7 @@ export function ProfileHome({ profile, score, points, onNavigate, onSignOut }) {
       <Row icon="✏️" title="Edit profile" subtitle="Name, email, location" onClick={() => onNavigate('edit-profile')} />
       <Row icon="🏆" title="Achievements" subtitle="Your badges" onClick={() => onNavigate('achievements')} />
       <Row icon="👥" title="Friends challenge" subtitle="Compete with friends" onClick={() => onNavigate('friends')} />
+      <Row icon="⭐" title="Rewards" subtitle="Earn and redeem points" onClick={() => onNavigate('rewards')} />
       <Row icon="⚙️" title="Settings" subtitle="Notifications, appearance" onClick={() => onNavigate('settings')} />
       <button onClick={onSignOut} style={{ ...linkBtn, color: '#b3261e', marginTop: 8 }}>Sign out</button>
     </div>
